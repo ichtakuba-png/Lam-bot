@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WEBTERMUX • Discord Bot Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b10;
+  --panel:#0e131b;
+  --panel2:#121925;
+  --border:#263041;
+  --green:#00e676;
+  --blue:#4da3ff;
+  --red:#ff4d5e;
+  --yellow:#ffc857;
+  --text:#eaf2ff;
+  --muted:#8290a5;
+}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+header{
+  height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 18px;
+  border-bottom:1px solid var(--border);
+  background:#0b0f16;
+  position:sticky;top:0;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:10px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#5865f2,#00e676);
+  font-size:20px;
+}
+.brand h1{font-size:16px}
+.brand span{font-size:11px;color:var(--muted)}
+.status{
+  padding:7px 11px;border:1px solid #1e7446;
+  background:#0b2b1a;color:var(--green);
+  border-radius:20px;font-size:12px;
+}
+.app{
+  display:grid;
+  grid-template-columns:220px 1fr 330px;
+  min-height:calc(100vh - 64px);
+}
+.sidebar{
+  border-right:1px solid var(--border);
+  background:#0b0f16;padding:14px;
+}
+.side-title{
+  color:var(--muted);font-size:11px;
+  letter-spacing:1px;margin:8px 0 10px;
+}
+.file{
+  width:100%;border:0;background:transparent;color:#b7c4d8;
+  text-align:left;padding:10px;border-radius:7px;
+  cursor:pointer;margin:2px 0;
+}
+.file:hover,.file.active{background:#192131;color:white}
+.file i{font-style:normal;margin-right:7px}
+.side-actions{margin-top:20px;border-top:1px solid var(--border);padding-top:15px}
+.btn{
+  border:1px solid var(--border);
+  color:white;background:#182131;
+  padding:9px 12px;border-radius:7px;
+  cursor:pointer;font-weight:bold;font-size:12px;
+}
+.btn:hover{filter:brightness(1.2)}
+.btn.green{background:#0d5c35;border-color:#168b50}
+.btn.red{background:#5c1620;border-color:#91303d}
+.btn.blue{background:#183f75;border-color:#2867bb}
+.full{width:100%;margin-bottom:8px}
+.workspace{
+  display:flex;flex-direction:column;min-width:0;
+}
+.toolbar{
+  height:50px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:8px;
+  background:#0d121a;
+}
+.filename{
+  margin-right:auto;color:var(--muted);font-size:13px;
+  background:#151d29;padding:7px 10px;border-radius:6px;
+}
+.editor-wrap{flex:1;position:relative;background:#0a0d13}
+textarea{
+  width:100%;height:100%;min-height:420px;
+  resize:none;border:0;outline:none;
+  background:#090d13;color:#dce8f8;
+  padding:18px;font-family:"Courier New",monospace;
+  font-size:14px;line-height:1.6;
+  tab-size:2;
+}
+.terminal-box{
+  height:290px;border-top:1px solid var(--border);
+  background:#050709;display:flex;flex-direction:column;
+}
+.term-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;background:#0d121a;border-bottom:1px solid var(--border);
+}
+.dots{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot:nth-child(1){background:#ff5f57}
+.dot:nth-child(2){background:#febc2e}
+.dot:nth-child(3){background:#28c840}
+.term-title{font-size:12px;color:var(--muted)}
+#output{
+  flex:1;overflow:auto;padding:12px;
+  font:13px/1.6 "Courier New",monospace;
+  color:#d7e2ef;
+}
+.line{margin-bottom:3px;white-space:pre-wrap}
+.ok{color:var(--green)} .err{color:#ff6675}
+.warn{color:var(--yellow)} .info{color:#6fb3ff}
+.command-row{
+  display:flex;padding:9px 12px;border-top:1px solid #161c25;
+  font-family:"Courier New",monospace;
+}
+.prompt{color:var(--green);padding:8px 7px 0 0}
+#command{
+  flex:1;background:transparent;border:0;outline:0;
+  color:white;font-family:"Courier New",monospace;font-size:13px;padding:8px 0;
+}
+.right{
+  border-left:1px solid var(--border);
+  background:#0b0f16;padding:15px;overflow:auto;
+}
+.card{
+  background:#101620;border:1px solid var(--border);
+  border-radius:10px;padding:13px;margin-bottom:12px;
+}
+.card h3{font-size:13px;margin-bottom:12px}
+label{display:block;color:var(--muted);font-size:11px;margin:9px 0 5px}
+input,select{
+  width:100%;background:#090d13;border:1px solid #293445;
+  color:white;padding:9px;border-radius:6px;outline:none;
+}
+input:focus,select:focus{border-color:#5865f2}
+.check{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 0;font-size:12px;color:#c7d2e2;
+}
+.check input{width:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{
+  padding:10px;background:#0a0e15;border-radius:7px;
+  border:1px solid #202938;
+}
+.stat b{display:block;font-size:15px;margin-top:4px}
+.stat span{font-size:10px;color:var(--muted)}
+.footer-note{
+  font-size:10px;color:#59677c;text-align:center;padding:12px 3px;
+}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .right{display:none}
+  .terminal-box{height:260px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">🤖</div>
+    <div>
+      <h1>WEBTERMUX <span>DISCORD BOT BUILDER</span></h1>
+      <span>Browser Development Environment</span>
+    </div>
+  </div>
+  <div class="status" id="status">● READY</div>
+</header>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="side-title">EXPLORER</div>
+
+    <button class="file active" onclick="openFile('index.js',this)">
+      <i>📄</i> index.js
+    </button>
+    <button class="file" onclick="openFile('package.json',this)">
+      <i>📦</i> package.json
+    </button>
+    <button class="file" onclick="openFile('README.md',this)">
+      <i>📝</i> README.md
+    </button>
+    <button class="file" onclick="openFile('.env.example',this)">
+      <i>🔐</i> .env.example
+    </button>
+
+    <div class="side-actions">
+      <button class="btn green full" onclick="generateBot()">⚡ TẠO BOT CODE</button>
+      <button class="btn blue full" onclick="saveProject()">💾 LƯU PROJECT</button>
+      <button class="btn full" onclick="downloadFile()">⬇️ TẢI FILE</button>
+      <button class="btn red full" onclick="clearConsole()">🗑 XÓA CONSOLE</button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+
+    <div class="toolbar">
+      <div class="filename" id="currentFile">📄 index.js</div>
+      <button class="btn green" onclick="runBot()">▶ RUN</button>
+      <button class="btn red" onclick="stopBot()">■ STOP</button>
+      <button class="btn blue" onclick="restartBot()">↻ RESTART</button>
+    </div>
+
+    <div class="editor-wrap">
+      <textarea id="editor" spellcheck="false"></textarea>
+    </div>
+
+    <section class="terminal-box">
+      <div class="term-head">
+        <div class="dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="term-title">WEBTERMUX TERMINAL — sandbox mode</div>
+        <button class="btn" onclick="clearConsole()">CLEAR</button>
+      </div>
+
+      <div id="output"></div>
+
+      <div class="command-row">
+        <span class="prompt">webtermux@bot:~$</span>
+        <input id="command" autocomplete="off"
+          placeholder="Nhập lệnh... ví dụ: help"
+          onkeydown="handleCommand(event)">
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="right">
+
+    <div class="card">
+      <h3>🤖 BOT CONFIGURATION</h3>
+
+      <label>TÊN BOT</label>
+      <input id="botName" value="My Discord Bot">
+
+      <label>PREFIX</label>
+      <input id="prefix" value="!">
+
+      <label>NGÔN NGỮ</label>
+      <select id="language">
+        <option>JavaScript (Node.js)</option>
+        <option>TypeScript</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h3>🧩 BOT FEATURES</h3>
+
+      <label class="check"><input type="checkbox" id="welcome" checked> 👋 Welcome System</label>
+      <label class="check"><input type="checkbox" id="moderation" checked> 🛡️ Moderation</label>
+      <label class="check"><input type="checkbox" id="autoreply"> 💬 Auto Reply</label>
+      <label class="check"><input type="checkbox" id="ticket"> 🎫 Ticket System</label>
+      <label class="check"><input type="checkbox" id="level"> ⭐ Level System</label>
+      <label class="check"><input type="checkbox" id="ai"> 🧠 AI Command</label>
+    </div>
+
+    <div class="card">
+      <h3>📊 RUNTIME STATUS</h3>
+      <div class="stats">
+        <div class="stat"><span>STATUS</span><b id="botStatus">OFFLINE</b></div>
+        <div class="stat"><span>UPTIME</span><b id="uptime">00:00</b></div>
+        <div class="stat"><span>CPU</span><b id="cpu">0%</b></div>
+        <div class="stat"><span>RAM</span><b id="ram">0 MB</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ QUICK ACTION</h3>
+      <button class="btn green full" onclick="generateBot()">✨ GENERATE SOURCE</button>
+      <button class="btn blue full" onclick="exportProject()">📦 EXPORT PROJECT</button>
+    </div>
+
+    <div class="footer-note">
+      WEBTERMUX BOT BUILDER<br>
+      Frontend Development Environment
+    </div>
+
+  </aside>
+</div>
+
+<script>
+const defaultFiles = {
+"index.js": `const { Client, GatewayIntentBits } = require('discord.js');
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent
+  ]
+});
+
+const PREFIX = '!';
+
+client.once('ready', () => {
+  console.log(\`🤖 Bot đã đăng nhập: \${client.user.tag}\`);
+  console.log('🟢 Bot đang hoạt động!');
+});
+
+client.on('messageCreate', async message => {
+  if (message.author.bot) return;
+  if (!message.content.startsWith(PREFIX)) return;
+
+  const args = message.content.slice(PREFIX.length).trim().split(/ +/);
+  const command = args.shift().toLowerCase();
+
+  if (command === 'ping') {
+    message.reply('🏓 Pong!');
+  }
+
+  if (command === 'info') {
+    message.reply('🤖 Discord Bot được tạo bằng WEBTERMUX');
+  }
+
+  if (command === 'help') {
+    message.reply('📖 Commands: !ping, !info, !help');
+  }
+});
+
+// Token nên lưu trong biến môi trường
+client.login(process.env.DISCORD_TOKEN);`,
+
+"package.json": `{
+  "name": "my-discord-bot",
+  "version": "1.0.0",
+  "description": "Discord Bot created with WEBTERMUX",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.0.0",
+    "dotenv": "^16.0.0"
+  }
+}`,
+
+"README.md": `# Discord Bot
+
+Project được tạo bằng WEBTERMUX Discord Bot Builder.
+
+## Cài đặt
+
+npm install
+
+## Chạy bot
+
+node index.js
+
+## Bảo mật
+
+Không chia sẻ Discord Bot Token công khai.
+Sử dụng biến môi trường DISCORD_TOKEN.`,
+
+".env.example": `DISCORD_TOKEN=YOUR_BOT_TOKEN_HERE`
+};
+
+let files = JSON.parse(localStorage.getItem('webtermux_files')) || defaultFiles;
+let activeFile = "index.js";
+let running = false;
+let startTime = null;
+let uptimeInterval = null;
+
+const editor = document.getElementById('editor');
+const output = document.getElementById('output');
+
+editor.value = files[activeFile];
+
+function log(text,type=""){
+  const line=document.createElement("div");
+  line.className="line "+type;
+  line.textContent=text;
+  output.appendChild(line);
+  output.scrollTop=output.scrollHeight;
+}
+
+function openFile(name,el){
+  files[activeFile]=editor.value;
+  activeFile=name;
+  editor.value=files[name]||"";
+  document.getElementById("currentFile").textContent=
+    (name==="index.js"?"📄 ":name==="package.json"?"📦 ":"📝 ")+name;
+
+  document.querySelectorAll(".file").forEach(x=>x.classList.remove("active"));
+  if(el)el.classList.add("active");
+  log(`Opened file: ${name}`,"info");
+}
+
+function generateBot(){
+  const name=document.getElementById("botName").value || "My Discord Bot";
+  const prefix=document.getElementById("prefix").value || "!";
+  const welcome=document.getElementById("welcome").checked;
+  const moderation=document.getElementById("moderation").checked;
+  const autoreply=document.getElementById("autoreply").checked;
+  const ticket=document.getElementById("ticket").checked;
+  const level=document.getElementById("level").checked;
+  const ai=document.getElementById("ai").checked;
+
+  let features="";
+
+  if(welcome)features+=`
+client.on('guildMemberAdd', member => {
+  const channel = member.guild.systemChannel;
+  if(channel) channel.send(\`👋 Chào mừng \${member.user.username}!\`);
+});`;
+
+  if(autoreply)features+=`
+const autoReplies = {
+  'hello': '👋 Xin chào!',
+  'ping': '🏓 Pong!'
+};
+
+client.on('messageCreate', message => {
+  if(message.author.bot) return;
+  const reply = autoReplies[message.content.toLowerCase()];
+  if(reply) message.reply(reply);
+});`;
+
+  if(moderation)features+=`
+client.on('messageCreate', async message => {
+  if(message.author.bot) return;
+  if(message.content.startsWith(PREFIX + 'clear')) {
+    if(!message.member.permissions.has('ManageMessages'))
+      return message.reply('❌ Bạn không có quyền!');
+    await message.channel.bulkDelete(10);
+  }
+});`;
+
+  if(ticket)features+=`
+client.on('interactionCreate', async interaction => {
+  // Ticket system placeholder
+});`;
+
+  if(level)features+=`
+const levels = new Map();
+// Level system can be expanded with a database`;
+
+  if(ai)features+=`
+async function askAI(prompt) {
+  // Connect your own AI API here
+  return 'AI feature is ready for configuration.';
+}`;
+
+  files["index.js"]=`require('dotenv').config();
+const { Client, GatewayIntentBits } = require('discord.js');
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.MessageContent
+  ]
+});
+
+const PREFIX = '${prefix}';
+const BOT_NAME = '${name}';
+
+client.once('ready', () => {
+  console.log(\`🤖 \${BOT_NAME} is online!\`);
+  console.log(\`Logged in as \${client.user.tag}\`);
+});
+
+client.on('messageCreate', async message => {
+  if (message.author.bot) return;
+  if (!message.content.startsWith(PREFIX)) return;
+
+  const args = message.content.slice(PREFIX.length).trim().split(/ +/);
+  const command = args.shift().toLowerCase();
+
+  if (command === 'ping') {
+    return message.reply('🏓 Pong!');
+  }
+
+  if (command === 'help') {
+    return message.reply(\`🤖 \${BOT_NAME} | Prefix: \${PREFIX}\`);
+  }
+});
+${features}
+
+client.login(process.env.DISCORD_TOKEN);
+`;
+
+  if(activeFile==="index.js")editor.value=files["index.js"];
+
+  log("✓ Generating Discord Bot source...","info");
+  setTimeout(()=>log("✓ Features compiled successfully","ok"),300);
+  setTimeout(()=>log("✓ index.js updated","ok"),600);
+  setTimeout(()=>log("✓ Bot project ready!","ok"),900);
+}
+
+function runBot(){
+  if(running){
+    log("Bot process is already running.","warn");
+    return;
+  }
+
+  files[activeFile]=editor.value;
+  running=true;
+  startTime=Date.now();
+
+  document.getElementById("botStatus").textContent="ONLINE";
+  document.getElementById("botStatus").style.color="#00e676";
+  document.getElementById("status").textContent="● BOT RUNNING";
+
+  log("$ node index.js","info");
+  setTimeout(()=>log("Starting Discord Bot process...","info"),300);
+  setTimeout(()=>log("✓ Environment loaded","ok"),600);
+  setTimeout(()=>log("✓ Discord.js initialized","ok"),900);
+  setTimeout(()=>log("🤖 Simulation: Bot runtime started","ok"),1200);
+  setTimeout(()=>log("⚠ GitHub Pages cannot host a persistent Node.js process. This panel is browser simulation mode.","warn"),1600);
+
+  uptimeInterval=setInterval(updateStats,1000);
+}
+
+function stopBot(){
+  if(!running){
+    log("No running process found.","warn");
+    return;
+  }
+
+  running=false;
+  clearInterval(uptimeInterval);
+
+  document.getElementById("botStatus").textContent="OFFLINE";
+  document.getElementById("botStatus").style.color="#ff6675";
+  document.getElementById("status").textContent="● READY";
+  document.getElementById("cpu").textContent="0%";
+  document.getElementById("ram").textContent="0 MB";
+
+  log("^C","err");
+  log("Process stopped successfully.","warn");
+}
+
+function restartBot(){
+  log("Restarting process...","info");
+  if(running)stopBot();
+  setTimeout(runBot,500);
+}
+
+function updateStats(){
+  if(!running)return;
+  const sec=Math.floor((Date.now()-startTime)/1000);
+  const min=Math.floor(sec/60);
+  const s=sec%60;
+  document.getElementById("uptime").textContent=
+    String(min).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  document.getElementById("cpu").textContent=(Math.floor(Math.random()*8)+1)+"%";
+  document.getElementById("ram").textContent=(Math.floor(Math.random()*35)+45)+" MB";
+}
+
+function saveProject(){
+  files[activeFile]=editor.value;
+  localStorage.setItem("webtermux_files",JSON.stringify(files));
+  log("✓ Project saved to browser storage.","ok");
+}
+
+function clearConsole(){
+  output.innerHTML="";
+  log("WEBTERMUX TERMINAL v1.0","info");
+  log("Type 'help' to see available commands.","info");
+}
+
+function handleCommand(e){
+  if(e.key!=="Enter")return;
+
+  const input=e.target;
+  const cmd=input.value.trim();
+  if(!cmd)return;
+
+  log("webtermux@bot:~$ "+cmd,"ok");
+  input.value="";
+
+  const parts=cmd.split(" ");
+  const base=parts[0];
+
+  if(base==="help"){
+    log(`Available commands:
+help              Show commands
+ls                List project files
+pwd               Show current directory
+cat <file>        View file
+clear             Clear terminal
+npm install       Simulate dependency install
+node index.js     Start bot simulation
+stop              Stop bot
+status            Show runtime status
+save              Save project
+generate          Generate bot source`,"info");
+  }
+
+  else if(base==="ls"){
+    Object.keys(files).forEach(f=>log("📄 "+f));
+  }
+
+  else if(base==="pwd"){
+    log("/home/webtermux/discord-bot");
+  }
+
+  else if(base==="clear"){
+    clearConsole();
+  }
+
+  else if(base==="cat"){
+    const file=parts[1];
+    if(files[file])log(files[file]);
+    else log(`cat: ${file}: No such file`,"err");
+  }
+
+  else if(base==="npm"){
+    if(parts[1]==="install"){
+      log("Installing dependencies...","info");
+      setTimeout(()=>log("✓ discord.js installed (simulation)","ok"),500);
+      setTimeout(()=>log("✓ dotenv installed (simulation)","ok"),900);
+      setTimeout(()=>log("added 2 packages","ok"),1300);
+    }else log("npm command simulated: "+cmd,"warn");
+  }
+
+  else if(base==="node"){
+    if(parts[1]==="index.js")runBot();
+    else log("Error: file not found","err");
+  }
+
+  else if(base==="stop"){
+    stopBot();
+  }
+
+  else if(base==="status"){
+    log(running ? "🟢 Bot process: RUNNING" : "🔴 Bot process: OFFLINE");
+  }
+
+  else if(base==="save"){
+    saveProject();
+  }
+
+  else if(base==="generate"){
+    generateBot();
+  }
+
+  else{
+    log(`command not found: ${base}`,"err");
+  }
+}
+
+function downloadFile(){
+  files[activeFile]=editor.value;
+  const blob=new Blob([files[activeFile]],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=activeFile;
+  a.click();
+  URL.revokeObjectURL(url);
+  log(`✓ Downloaded ${activeFile}`,"ok");
+}
+
+function exportProject(){
+  files[activeFile]=editor.value;
+  const content=Object.entries(files)
+    .map(([name,data])=>`========== ${name} ==========\n\n${data}`)
+    .join("\n\n");
+
+  const blob=new Blob([content],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="discord-bot-project.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+  log("✓ Project exported successfully.","ok");
+}
+
+clearConsole();
+</script>
+
+</body>
+    </html>
